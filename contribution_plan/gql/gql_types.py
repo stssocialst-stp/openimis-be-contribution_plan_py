@@ -31,7 +31,7 @@ class ContributionPlanGQLType(DjangoObjectType):
     def resolve_benefit_plan(root, info):
         if not info.context.user.has_perms(ContributionPlanConfig.gql_query_contributionplan_perms):
             raise PermissionDenied(_("unauthorized"))
-        return model_obj_to_json(root.benefit_plan)
+        return model_obj_to_json(root.benefit_plan) if root.benefit_plan else None
 
     class Meta:
         model = ContributionPlan
@@ -132,7 +132,7 @@ class PaymentPlanGQLType(DjangoObjectType):
     def resolve_benefit_plan(root, info):
         if not info.context.user.has_perms(ContributionPlanConfig.gql_query_contributionplan_perms):
             raise PermissionDenied(_("unauthorized"))
-        return model_obj_to_json(root.benefit_plan)
+        return model_obj_to_json(root.benefit_plan) if root.benefit_plan else None
 
     class Meta:
         model = PaymentPlan
