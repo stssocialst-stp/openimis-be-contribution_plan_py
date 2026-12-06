@@ -33,7 +33,8 @@ class Query(graphene.ObjectType):
         dateValidFrom__Gte=graphene.DateTime(),
         dateValidTo__Lte=graphene.DateTime(),
         applyDefaultValidityFilter=graphene.Boolean(),
-        showHistory=graphene.Boolean()
+        showHistory=graphene.Boolean(),
+        search=graphene.String(),
     )
 
     contribution_plan_bundle = OrderedDjangoFilterConnectionField(
@@ -45,7 +46,8 @@ class Query(graphene.ObjectType):
         dateValidTo__Lte=graphene.DateTime(),
         applyDefaultValidityFilter=graphene.Boolean(),
         showHistory=graphene.Boolean(),
-        clientMutationId=graphene.String()
+        clientMutationId=graphene.String(),
+        search=graphene.String(),
     )
 
     contribution_plan_bundle_details = OrderedDjangoFilterConnectionField(
@@ -62,7 +64,8 @@ class Query(graphene.ObjectType):
         dateValidFrom__Gte=graphene.DateTime(),
         dateValidTo__Lte=graphene.DateTime(),
         applyDefaultValidityFilter=graphene.Boolean(),
-        showHistory=graphene.Boolean()
+        showHistory=graphene.Boolean(),
+        search=graphene.String(),
     )
 
     validate_contribution_plan_code = graphene.Field(
@@ -88,6 +91,9 @@ class Query(graphene.ObjectType):
            raise PermissionError("Unauthorized")
 
         filters = append_validity_filter(**kwargs)
+        term = (kwargs.get("search") or "").strip()[:100]
+        if term:
+            filters.append(Q(code__icontains=term) | Q(name__icontains=term))
         
         model = ContributionPlan
         if kwargs.get('showHistory', False):
@@ -102,6 +108,9 @@ class Query(graphene.ObjectType):
             raise PermissionError("Unauthorized")
 
         filters = append_validity_filter(**kwargs)
+        term = (kwargs.get("search") or "").strip()[:100]
+        if term:
+            filters.append(Q(code__icontains=term) | Q(name__icontains=term))
 
         calculation = kwargs.get('calculation', None)
         insurance_product = kwargs.get('insuranceProduct', None)
